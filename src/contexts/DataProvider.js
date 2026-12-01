@@ -24,7 +24,7 @@ export const DataProvider = ({children}) => {
 
       return response?.data?.LST || [];
     } catch (error) {
-      console.error('Error fetching pending recharges:', error);
+      console.error('Error fetching Recent recharges:', error);
       return [];
     }
   };

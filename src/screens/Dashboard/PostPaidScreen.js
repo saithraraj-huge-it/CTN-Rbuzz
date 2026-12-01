@@ -104,7 +104,7 @@ function PostPaidScreen({navigation}) {
       const data = await getPendingRecharge(2);
       setPendingRecharges(data || []);
     } catch (error) {
-      console.error('Error fetching pending recharges:', error);
+      console.error('Error fetching Recent recharges:', error);
       setPendingRecharges([]);
     } finally {
       setPendingLoading(false);
@@ -281,7 +281,7 @@ function PostPaidScreen({navigation}) {
           onBackPress={() => navigation.goBack()}
         />
         <RechargeBottomSheet
-          title="Pending Recharge"
+          title="Recent Recharge"
           theme={theme}
           collapsedHeight={screenHeight * 0.8}
           expandedHeight={100}

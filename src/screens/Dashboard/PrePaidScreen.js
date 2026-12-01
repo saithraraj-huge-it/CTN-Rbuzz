@@ -105,7 +105,7 @@ function PrePaidScreen({navigation}) {
       const data = await getPendingRecharge(1);
       setPendingRecharges(data || []);
     } catch (error) {
-      console.error('[Fetch] Error fetching pending recharges:', error);
+      console.error('[Fetch] Error fetching Recent recharges:', error);
       setPendingRecharges([]);
     } finally {
       setPendingLoading(false);
@@ -134,7 +134,6 @@ function PrePaidScreen({navigation}) {
   const handleSubmit = () => {
     Keyboard.dismiss();
     if (!validate()) return;
-
     setPinError('');
     setShowPinModal(true);
   };
@@ -177,7 +176,6 @@ function PrePaidScreen({navigation}) {
       } else {
         const message = response?.Message || 'Something went wrong';
         setPinError(message);
-        setShowPinModal(false);
         Toast.show({
           type: 'error',
           text1: message,
@@ -187,7 +185,6 @@ function PrePaidScreen({navigation}) {
     } catch (error) {
       const message = error?.Message || 'Something went wrong';
       setPinError(message);
-
       Toast.show({
         type: 'error',
         text1: message,
@@ -281,7 +278,7 @@ function PrePaidScreen({navigation}) {
         />
 
         <RechargeBottomSheet
-          title="Pending Recharge"
+          title="Recent Recharge"
           theme={theme}
           collapsedHeight={screenHeight * 0.8}
           expandedHeight={100}

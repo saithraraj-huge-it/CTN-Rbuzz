@@ -106,7 +106,7 @@ function DTHScreen() {
       const data = await getPendingRecharge(3);
       setPendingRecharges(data || []);
     } catch (error) {
-      console.error('Error fetching pending recharges:', error);
+      console.error('Error fetching Recent recharges:', error);
       setPendingRecharges([]);
     } finally {
       setPendingLoading(false);
@@ -178,7 +178,6 @@ function DTHScreen() {
       } else {
         const message = response?.Message || 'Transaction failed';
         setPinError(message);
-
         Toast.show({
           type: 'error',
           text1: message,
@@ -285,7 +284,7 @@ function DTHScreen() {
           onBackPress={() => navigation.goBack()}
         />
         <RechargeBottomSheet
-          title="Pending Recharge"
+          title="Recent Recharge"
           theme={theme}
           collapsedHeight={screenHeight * 0.8}
           expandedHeight={100}

@@ -163,7 +163,6 @@ function ComplaintRequestTab({navigation, onComplaintCreated}) {
           text1: errorMsg,
           position: 'top',
         });
-        setShowPinModal(true);
       }
     } catch (error) {
       const errorMsg = error?.Message || 'Something went wrong';
@@ -173,7 +172,6 @@ function ComplaintRequestTab({navigation, onComplaintCreated}) {
         text1: errorMsg,
         position: 'top',
       });
-      setShowPinModal(true);
     } finally {
       setIsProcessing(false);
     }

@@ -99,7 +99,7 @@ const TrafficChallanScreen = ({navigation}) => {
       const data = await getPendingTrafficChallan();
       setPendingRecharges(data || []);
     } catch (error) {
-      console.error('Error fetching pending recharges:', error);
+      console.error('Error fetching Recent recharges:', error);
       setPendingRecharges([]);
     } finally {
       setPendingLoading(false);
