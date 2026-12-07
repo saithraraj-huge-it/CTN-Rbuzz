@@ -56,10 +56,15 @@ export const DataProvider = ({children}) => {
         headers: {Cookie: sessionCookie},
       });
 
+      console.log('Master Data Response:', response?.data);
+
       const options =
         response?.data?.LST?.map(item => ({
           label: item.INM,
           value: item.IID,
+          CTI: item.CTI,
+          ISP: item.ISP,
+          SCH: item.SCH,
         })) || [];
 
       setMasterData(prev => ({

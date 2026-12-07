@@ -23,6 +23,7 @@ import {Easing} from 'react-native';
 import NotificationEvents from '../../utils/NotificationEvents';
 import Toast from 'react-native-toast-message';
 import {validateAmount, validateMobile} from '../../utils/validation';
+import ServiceModel from '../../components/ui/ServiceModel';
 
 const {height: screenHeight} = Dimensions.get('window');
 
@@ -129,11 +130,23 @@ function PostPaidScreen({navigation}) {
     return Object.keys(newErrors).length === 0;
   };
 
+  const [serviceChargePopup, setServiceChargePopup] = useState(false);
+
+  const handleServiceSubmit = () => {
+    setShowPinModal(true);
+    setServiceChargePopup(false);
+  }
+
   const handleSubmit = () => {
     if (!validate()) return;
     setPinError('');
     setPin(['', '', '', '']);
-    setShowPinModal(true);
+    if (Number(selectedOperator?.CTI) === 2) {
+      setServiceChargePopup(true);
+    }
+    else{
+      setShowPinModal(true);
+    }
   };
 
   const handleRecharge = async enteredPin => {
@@ -154,6 +167,7 @@ function PostPaidScreen({navigation}) {
       const response = await createRecharge(payload);
       if (response?.result) {
         setShowPinModal(false);
+        setServiceChargePopup(false);
         Toast.show({
           type: 'success',
           text1: response.Message,
@@ -173,7 +187,7 @@ function PostPaidScreen({navigation}) {
       } else {
         const message = response?.Message || 'Transaction failed';
         setPinError(message);
-
+        setServiceChargePopup(false);
         Toast.show({
           type: 'error',
           text1: message,
@@ -183,7 +197,6 @@ function PostPaidScreen({navigation}) {
     } catch (error) {
       const message = error?.Message || 'Something went wrong';
       setPinError(message);
-
       Toast.show({
         type: 'error',
         text1: message,
@@ -191,6 +204,7 @@ function PostPaidScreen({navigation}) {
       });
     } finally {
       setIsProcessing(false);
+      setServiceChargePopup(false);
     }
   };
 
@@ -368,11 +382,25 @@ function PostPaidScreen({navigation}) {
 
         <PinModal
           visible={showPinModal}
-          onClose={() => setShowPinModal(false)}
+          onClose={() => {
+            setShowPinModal(false);
+            if (Number(selectedOperator?.CTI) === 2) {
+              setServiceChargePopup(true);
+            }
+          }}
           pinError={pinError}
           isProcessing={isProcessing}
           theme={theme}
           onSubmit={enteredPin => handleRecharge(enteredPin)}
+        />
+
+        <ServiceModel
+          visible={serviceChargePopup}
+          onClose={() => setServiceChargePopup(false)}
+          orignalAmount={rechargeAmt}
+          theme={theme}
+          onSubmit={() => handleServiceSubmit()}
+          selectedOperator={selectedOperator}
         />
       </View>
     </TouchableWithoutFeedback>

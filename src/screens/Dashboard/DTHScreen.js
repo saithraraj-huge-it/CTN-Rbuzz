@@ -24,6 +24,7 @@ import {Easing} from 'react-native';
 import NotificationEvents from '../../utils/NotificationEvents';
 import Toast from 'react-native-toast-message';
 import {validateAmount} from '../../utils/validation';
+import ServiceModel from '../../components/ui/ServiceModel';
 
 const {height: screenHeight} = Dimensions.get('window');
 
@@ -35,6 +36,8 @@ function DTHScreen() {
   const [dthNumber, setDthNumber] = useState('');
   const [rechargeAmt, setRechargeAmt] = useState('');
   const [selectedOperator, setSelectedOperator] = useState(null);
+
+  console.log(selectedOperator, 'selectedOperator')
   const [errors, setErrors] = useState({});
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [showPinModal, setShowPinModal] = useState(false);
@@ -132,11 +135,23 @@ function DTHScreen() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const [serviceChargePopup, setServiceChargePopup] = useState(false);
+
+  const handleServiceSubmit = () => {
+    setShowPinModal(true);
+    setServiceChargePopup(false);
+  }
+
   const handleSubmit = () => {
     if (!validate()) return;
     setPinError('');
     setPin(['', '', '', '']);
-    setShowPinModal(true);
+    if (Number(selectedOperator?.CTI) === 2) {
+      setServiceChargePopup(true);
+    }
+    else{
+      setShowPinModal(true);
+    }
   };
 
   const handleRecharge = async enteredPin => {
@@ -158,7 +173,7 @@ function DTHScreen() {
       const response = await createRecharge(payload);
       if (response?.result) {
         setShowPinModal(false);
-
+        setServiceChargePopup(false);
         Toast.show({
           type: 'success',
           text1: response.Message,
@@ -178,6 +193,7 @@ function DTHScreen() {
       } else {
         const message = response?.Message || 'Transaction failed';
         setPinError(message);
+        setServiceChargePopup(false);
         Toast.show({
           type: 'error',
           text1: message,
@@ -195,6 +211,7 @@ function DTHScreen() {
       });
     } finally {
       setIsProcessing(false);
+      setServiceChargePopup(false);
     }
   };
 
@@ -372,11 +389,26 @@ function DTHScreen() {
         </RechargeBottomSheet>
         <PinModal
           visible={showPinModal}
-          onClose={() => setShowPinModal(false)}
+          onClose={() => {
+            setShowPinModal(false);
+
+            if (Number(selectedOperator?.CTI) === 2) {
+              setServiceChargePopup(true);
+            }
+          }}
           pinError={pinError}
           isProcessing={isProcessing}
           theme={theme}
           onSubmit={enteredPin => handleRecharge(enteredPin)}
+        />
+
+        <ServiceModel
+          visible={serviceChargePopup}
+          onClose={() => setServiceChargePopup(false)}
+          orignalAmount={rechargeAmt}
+          theme={theme}
+          onSubmit={() => handleServiceSubmit()}
+          selectedOperator={selectedOperator}
         />
       </View>
     </TouchableWithoutFeedback>

@@ -20,6 +20,7 @@ import AnimatedDropdown from '../../components/ui/AnimatedDropdown';
 import RechargeBottomSheet from '../../components/ui/BottomScreen';
 import HistoryCard from '../../screens/Dashboard/HistoryCard/PrePaidHisCard';
 import PinModal from '../../components/ui/PinModal';
+import ServiceModel from '../../components/ui/ServiceModel';
 import {useData} from '../../contexts/DataProvider';
 import NotificationEvents from '../../utils/NotificationEvents';
 import Toast from 'react-native-toast-message';
@@ -50,6 +51,8 @@ function PrePaidScreen({navigation}) {
 
   const mobileInputRef = useRef(null);
   const amountInputRef = useRef(null);
+
+  console.log(getMasterOptions(1),'getMasterOptions')
 
   useEffect(() => {
     fetchPendingRecharges();
@@ -131,11 +134,24 @@ function PrePaidScreen({navigation}) {
     return Object.keys(newErrors).length === 0;
   };
 
+
+  const [serviceChargePopup, setServiceChargePopup] = useState(false);
+
+  const handleServiceSubmit = () => {
+    setShowPinModal(true);
+    setServiceChargePopup(false);
+  }
+
   const handleSubmit = () => {
     Keyboard.dismiss();
     if (!validate()) return;
     setPinError('');
-    setShowPinModal(true);
+    if (Number(selectedOperator?.CTI) === 2) {
+      setServiceChargePopup(true);
+    }
+    else{
+        setShowPinModal(true);
+    }
   };
 
   const handleRecharge = async enteredPin => {
@@ -156,6 +172,7 @@ function PrePaidScreen({navigation}) {
       const response = await createRecharge(payload);
       if (response?.result) {
         setShowPinModal(false);
+        setServiceChargePopup(false);
         Toast.show({
           type: 'success',
           text1: response.Message,
@@ -176,6 +193,7 @@ function PrePaidScreen({navigation}) {
       } else {
         const message = response?.Message || 'Something went wrong';
         setPinError(message);
+        setServiceChargePopup(false);
         Toast.show({
           type: 'error',
           text1: message,
@@ -192,6 +210,7 @@ function PrePaidScreen({navigation}) {
       });
     } finally {
       setIsProcessing(false);
+      setServiceChargePopup(false);
     }
   };
 
@@ -368,11 +387,25 @@ function PrePaidScreen({navigation}) {
 
         <PinModal
           visible={showPinModal}
-          onClose={() => setShowPinModal(false)}
+          onClose={() => {
+            setShowPinModal(false);
+            if (Number(selectedOperator?.CTI) === 2) {
+              setServiceChargePopup(true);
+            }
+          }}
           pinError={pinError}
           isProcessing={isProcessing}
           theme={theme}
           onSubmit={enteredPin => handleRecharge(enteredPin)}
+        />
+
+        <ServiceModel
+          visible={serviceChargePopup}
+          onClose={() => setServiceChargePopup(false)}
+          orignalAmount={rechargeAmt}
+          theme={theme}
+          onSubmit={() => handleServiceSubmit()}
+          selectedOperator={selectedOperator}
         />
       </View>
     </TouchableWithoutFeedback>

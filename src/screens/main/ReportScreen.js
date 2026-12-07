@@ -11,11 +11,11 @@ const reports = [
     icon: 'RechargeReportIcon',
     screen: 'RechargeReport',
   },
-  {
-    title: 'Sale Report',
-    icon: 'SalesReportIcon',
-    screen: 'TotalSales',
-  },
+  // {
+  //   title: 'Sale Report',
+  //   icon: 'SalesReportIcon',
+  //   screen: 'TotalSales',
+  // },
   {
     title: 'Purchase Report',
     icon: 'PurchaseReportIcon',
